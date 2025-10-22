@@ -156,7 +156,7 @@ async def handle_start(message: types.Message): # Removed state: FSMContext
 
     welcome_text = (
         f"Привет, {user_name}!\n\n"
-        "Я помогу передать Глебу Кудрявцеву ссылки, истории, текст или фото.\n"
+        "Я помогу передать мистеру X ссылки, истории, текст или фото.\n"
         "Просто отправьте их мне в любое время."
     )
     # Removed reply_markup=keyboard
