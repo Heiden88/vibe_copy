@@ -1,5 +1,6 @@
 import logging
 from shared.config import AppSettings # Import shared settings
+from pydantic import Field, AliasChoices
 
 logger = logging.getLogger(__name__)
 
@@ -10,8 +11,8 @@ class WebSettings(AppSettings):
     web_app_port: int = 8000
 
     # Moderator credentials for Basic Auth
-    moderator_username: str
-    moderator_password: str
+    moderator_username: str = Field(validation_alias=AliasChoices("WEB_USERNAME", "MODERATOR_USERNAME"))
+    moderator_password: str = Field(validation_alias=AliasChoices("WEB_PASSWORD", "MODERATOR_PASSWORD"))
 
     # model_config is inherited from AppSettings, including env_file loading
 
