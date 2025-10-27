@@ -49,6 +49,8 @@ async def on_shutdown(bot: Bot):
     await db.disconnect_db()
     # Close Redis pool
     await close_redis_pool()
+    # Close the bot's session to prevent dangling connections
+    await bot.session.close()
     logger.info("Bot stopped.")
 
 async def main() -> None:

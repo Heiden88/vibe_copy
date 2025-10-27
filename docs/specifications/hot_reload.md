@@ -16,12 +16,12 @@
      ```powershell
      python -m pip install --upgrade pip
      python -m pip install watchfiles python-dotenv
-     python -m dotenv -f .env run -- python -m watchfiles --filter python --recursive --print --run "python -m bot.main" .\bot .\shared
+     python -m dotenv -f .env run -- python -m watchfiles --filter python --verbosity info "python -m bot.main" .\bot .\shared
      ```
      Notes:
      - `--filter python` focuses on Python sources.
-     - `--recursive` watches subdirectories.
-     - `--print` shows which files triggered a restart.
+     - Recursive watching is the default; use `--non-recursive` to disable.
+     - `--verbosity info` prints restarts and changed paths (or use `--verbose`).
 
   2) Alternative: watchdog (watchmedo)
      ```powershell
@@ -43,9 +43,8 @@
       command: >
         python -m watchfiles
         --filter python
-        --recursive
-        --print
-        --run "python -m bot.main"
+        --verbosity info
+        "python -m bot.main"
         /app/bot /app/shared
   ```
 
