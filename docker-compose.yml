@@ -12,6 +12,13 @@ services:
       - default # Ссылка на статично определенную сеть ниже
     restart: unless-stopped
     # Внешние порты удалены для изоляции, доступ внутри сети Docker
+  telegram-bot:
+    build:
+      context: .
+      dockerfile: bot/Dockerfile
+    environment:
+      - APP_ENV=DEV  # Поменяй на PROD, и debug-логи пропадут из docker logs
+    # Docker автоматически пробрасывает stdout в свои логи
 
   redis:
     image: redis:7-alpine
@@ -26,6 +33,8 @@ services:
       context: . # Контекст сборки - текущая директория (bot2/)
       dockerfile: bot/Dockerfile # Путь к Dockerfile относительно контекста (.)
     container_name: ${BOT_NAME}_bot # Параметризованное имя контейнера
+    environment:
+      - APP_ENV=DEV  # Включаем DEBUG-логи для bot-сервиса
     env_file:
       - ${ENV_FILE:-.env}
     depends_on:

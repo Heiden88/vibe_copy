@@ -5,7 +5,7 @@ import logging
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status, Path, Form, Request # Added Request
 from fastapi.responses import HTMLResponse # Added HTMLResponse
-from fastapi.templating import Jinja2Templates # Added Jinja2Templates
+from ..templates import render_template
 
 # Import shared DB functions, models, and enums
 from shared import db # Keep db import for get_applications_by_status
@@ -31,9 +31,6 @@ from ..services import application_service
 
 logger = logging.getLogger(__name__)
 
-# Templates directory (relative to where main.py runs from, assuming project root)
-templates = Jinja2Templates(directory="reply_bot/web/templates")
-
 # Create API router with authentication dependency
 # REMOVED prefix="/api/applications" - it will be set in main.py
 router = APIRouter(
@@ -54,13 +51,13 @@ async def get_applications_page(request: Request):
         all_applications = [] # Return empty list on error
 
     # Render the applications.html template
-    return templates.TemplateResponse(
-        "applications.html", # Use the renamed template
+    return render_template(
+        request,
+        "applications.html",
         {
-            "request": request,
             "applications": all_applications,
-            "ApplicationStatus": ApplicationStatus, # Pass enum for use in template
-            "page_title": "Заявки пользователей" # Set page title
+            "ApplicationStatus": ApplicationStatus,
+            "page_title": "Заявки пользователей"
         }
     )
 

@@ -3,10 +3,10 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Request, Depends, HTTPException, status
 from fastapi.responses import HTMLResponse, RedirectResponse # Added RedirectResponse
-from fastapi.templating import Jinja2Templates
 from pymongo.database import Database
 from aiogram import Bot # Added Bot
 from aiogram.exceptions import TelegramAPIError # Added TelegramAPIError
+from ..templates import render_template
 
 # Import shared resources and models
 from shared.db import get_db, get_banned_users, ban_user
@@ -21,9 +21,6 @@ router = APIRouter(
     tags=["Links"], # Tag for API docs
     dependencies=[Depends(authenticate_moderator)] # Use the correct dependency
 )
-
-# Templates directory (relative to WORKDIR /app inside container)
-templates = Jinja2Templates(directory="web/templates")
 
 @router.get("/", response_class=HTMLResponse, name="list_links") # Changed path to root for this router
 async def get_links_page(request: Request, db: Database = Depends(get_db), username: str = Depends(authenticate_moderator)): # Added username dependency for consistency, though not strictly needed here
@@ -50,13 +47,13 @@ async def get_links_page(request: Request, db: Database = Depends(get_db), usern
 
         logger.info(f"Retrieved {len(links_list)} links from DB. Banned users: {len(banned_ids)}")
 
-        return templates.TemplateResponse(
-            "links.html", # New template name
+        return render_template(
+            request,
+            "links.html",
             {
-                "request": request,
-                "links": links_list, # Pass the list of LinkDB objects
+                "links": links_list,
                 "banned_ids": banned_ids,
-                "page_title": "Присланные материалы" # Set page title
+                "page_title": "Присланные материалы"
             }
         )
     except Exception as e:

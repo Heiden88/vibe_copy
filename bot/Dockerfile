@@ -17,9 +17,10 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
 # Copy the rest of the application code into the container
-# We copy shared first, then bot, to potentially leverage Docker cache better
+# We copy shared first, then bot, then the root logger module so it is available at runtime
 COPY ./shared /app/shared
 COPY ./bot /app/bot
+COPY ./logger.py /app/logger.py
 
 # Command to run the application
 # We assume the main bot script will be in /app/bot/main.py

@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import redis
 from aiogram import Bot
 from aiogram.exceptions import TelegramForbiddenError, TelegramBadRequest
 

@@ -6,8 +6,7 @@ import pymongo # Import pymongo for sorting constants
 from fastapi import APIRouter, Depends, Request, Form, HTTPException
 # Import standard responses from fastapi.responses
 from fastapi.responses import HTMLResponse, RedirectResponse
-# Import Jinja2Templates from fastapi.templating
-from fastapi.templating import Jinja2Templates
+from ..templates import render_template
 
 # Correct imports:
 # auth is in the parent directory (web)
@@ -28,9 +27,6 @@ router = APIRouter(
     dependencies=[Depends(authenticate_moderator)] # Use the correct dependency
 )
 
-# Re-add local templates instance, similar to links.py
-templates = Jinja2Templates(directory="web/templates")
-
 # --- Routes ---
 
 @router.get("/users", response_class=HTMLResponse, name="get_users_page")
@@ -50,18 +46,20 @@ async def get_users_page(request: Request, db=Depends(get_db)):
         banned = await get_banned_users()
         banned_ids = {u.user_id for u in banned}
 
-        return templates.TemplateResponse(
+        return render_template(
+            request,
             "users.html",
-            {"request": request, "users": users_list, "banned_ids": banned_ids}
+            {"users": users_list, "banned_ids": banned_ids}
         )
     except Exception as e:
         logger.exception("Error fetching users from bot_users collection.")
         # Optionally, render an error page or return an HTTP error
         # For now, render the page with an empty list and an error message
         # Use the local templates instance to call TemplateResponse
-        return templates.TemplateResponse(
+        return render_template(
+            request,
             "users.html",
-            {"request": request, "users": [], "error": "Could not load users."}
+            {"users": [], "error": "Could not load users."}
         )
 
 @router.post("/users/broadcast", name="broadcast_message")

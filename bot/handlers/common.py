@@ -1,4 +1,4 @@
-import logging
+from logger import logger
 from typing import List
 import html # Added import
 
@@ -16,8 +16,6 @@ from shared.db import get_db, is_user_banned
 from shared.models import LinkDB, BotUser # Added BotUser
 # Import settings
 from shared.config import settings
-
-logger = logging.getLogger(__name__)
 
 # Create a router instance for common handlers
 router = Router(name="common_handlers")
@@ -61,7 +59,10 @@ async def set_bot_commands(bot: Bot):
         BotCommand(command="start", description="Начать работу с ботом"),
         # Removed submit_link command
         BotCommand(command="stop", description="Прекратить работу и удалить данные"),
-        # Add other commands if needed
+        # Health pot commands
+        BotCommand(command="take_health", description="Забрать здоровье"),
+        BotCommand(command="donate_health", description="Пожертвовать здоровье"),
+        BotCommand(command="randomize", description="Рандомиз"),
     ]
     try:
         await bot.set_my_commands(commands)
@@ -143,11 +144,14 @@ async def notify_master_users(bot: Bot, link_data: LinkDB, link_id: str):
 async def handle_start(message: types.Message): # Removed state: FSMContext
     """Handles the /start command and updates user activity."""
     user = message.from_user
-    user_name = user.full_name or f"User {user.id}"
-    logger.info(f"User {user_name} (ID: {user.id}) started the bot.")
+    user_id = user.id if user else None
+    logger.debug(f"Debug trigger: user_id={user_id}")
+    user_name = user.full_name if user and user.full_name else f"User {user_id}"
+    logger.info(f"User {user_name} (ID: {user_id}) started the bot.")
 
     # Update user activity in DB
-    await update_user_activity(user)
+    if user:
+        await update_user_activity(user)
 
     # Removed state clearing as FSM is not used for submission
     # await state.clear()
@@ -156,8 +160,7 @@ async def handle_start(message: types.Message): # Removed state: FSMContext
 
     welcome_text = (
         f"Привет, {user_name}!\n\n"
-        "Я помогу передать мистеру X ссылки, истории, текст или фото.\n"
-        "Просто отправьте их мне в любое время."
+        "Ты умрёшь через какое-то время, не трать время напрасно."
     )
     # Removed reply_markup=keyboard
     await message.answer(text=welcome_text)
@@ -195,6 +198,29 @@ async def handle_stop(message: types.Message): # Removed state: FSMContext
 # --- Removed Submit Link Callback Handler ---
 
 
+# --- Health Pot Commands (Stubs) ---
+
+@router.message(Command("take_health"))
+async def handle_take_health(message: types.Message):
+    """Handles the /take_health command (stub)."""
+    # TODO: Здесь будет логика изменения значения 'общего котла здоровья' (уменьшение)
+    await message.answer("Функция в разработке 🛠")
+
+
+@router.message(Command("donate_health"))
+async def handle_donate_health(message: types.Message):
+    """Handles the /donate_health command (stub)."""
+    # TODO: Здесь будет логика изменения значения 'общего котла здоровья' (увеличение)
+    await message.answer("Функция в разработке 🛠")
+
+
+@router.message(Command("randomize"))
+async def handle_randomize(message: types.Message):
+    """Handles the /randomize command (stub)."""
+    # TODO: Здесь будет запуск механизма случайной вероятности (рандом), который в итоге вызовет либо логику 'забрать', либо логику 'пожертвовать' из общего котла
+    await message.answer("Функция в разработке 🛠")
+
+
 # --- Text Message Handler (always active) ---
 
 # Removed state filter LinkSubmissionFSM.waiting_for_link
@@ -213,7 +239,7 @@ async def handle_link_message(message: types.Message, bot: Bot): # Removed state
     # Silent ban check
     try:
         if await is_user_banned(user.id):
-            await message.answer("✅ Материал получен и передан.")
+            await message.answer("Хоть пиши, хоть не пиши, ход событий не изменить.")
             # Do not save or notify for banned users
             return
     except Exception:

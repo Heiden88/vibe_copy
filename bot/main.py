@@ -9,6 +9,7 @@ from aiogram.client.default import DefaultBotProperties
 
 # Import local modules
 from .config import settings
+from .logging_middleware import LoggingMiddleware
 # Import handlers (questionnaire is disabled)
 from .handlers import common #, questionnaire
 # Import common helper functions
@@ -81,6 +82,9 @@ async def main() -> None:
     # Register startup and shutdown handlers
     dp.startup.register(on_startup)
     dp.shutdown.register(on_shutdown)
+
+    # Register middleware for logging incoming messages
+    dp.message.middleware(LoggingMiddleware())
 
     # Register routers/handlers
     dp.include_router(common.router)
