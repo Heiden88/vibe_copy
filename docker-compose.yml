@@ -5,7 +5,7 @@
 services:
   mongo: # Переименовано с mongodb для краткости
     image: mongo:7
-    container_name: ${BOT_NAME}_mongo # Параметризованное имя контейнера
+    container_name: ${BOT_NAME}${VERSION}_mongo # Параметризованное имя контейнера
     volumes:
       - mongo_data:/data/db # Ссылка на статично определенный том ниже
     networks:
@@ -22,7 +22,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: ${BOT_NAME}_redis # Параметризованное имя контейнера
+    container_name: ${BOT_NAME}${VERSION}_redis # Параметризованное имя контейнера
     networks:
       - default # Ссылка на статично определенную сеть ниже
     restart: unless-stopped
@@ -32,7 +32,7 @@ services:
     build:
       context: . # Контекст сборки - текущая директория (bot2/)
       dockerfile: bot/Dockerfile # Путь к Dockerfile относительно контекста (.)
-    container_name: ${BOT_NAME}_bot # Параметризованное имя контейнера
+    container_name: ${BOT_NAME}${VERSION}_bot # Параметризованное имя контейнера
     environment:
       - APP_ENV=DEV  # Включаем DEBUG-логи для bot-сервиса
     env_file:
@@ -52,7 +52,7 @@ services:
     build:
       context: . # Контекст сборки - текущая директория (bot2/)
       dockerfile: web/Dockerfile # Путь к Dockerfile относительно контекста (.)
-    container_name: ${BOT_NAME}_web # Параметризованное имя контейнера
+    container_name: ${BOT_NAME}${VERSION}_web # Параметризованное имя контейнера
     env_file:
       - ${ENV_FILE:-.env}
     ports:
